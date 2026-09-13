@@ -34,12 +34,14 @@ char** extract_words(char* str_in, size_t* num_of_words) {
   char** wrds_list = calloc (256, sizeof(char*));
   char** wrd_crawler;
 
+  char* token = strtok(str_in, " ");
   for(wrd_crawler = wrds_list;
-      (*wrd_crawler = strsep(&str_in, " ")) != NULL;) {
-    if(**wrd_crawler != '\0')
-      if(++wrd_crawler >= &wrds_list[256])
-        break;
+      token != NULL;
+      token = strtok(NULL, " ")) {
+    *wrd_crawler = token;
     *num_of_words += 1;
+    if(++wrd_crawler >= &wrds_list[256])
+      break;
   }
 
   return wrds_list;
