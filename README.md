@@ -10,6 +10,20 @@
 
 ---
 
+## Screenshots
+
+### Syntax Highlighting & Status Bar
+
+![Syntax highlighting in ioeditor](docs/screenshots/editor-syntax.png)
+
+### Multi-Line Selection Mode (`Ctrl+U`)
+
+![Multi-line selection mode in ioeditor](docs/screenshots/select-mode.png)
+
+### Exit & Save Prompt (`Ctrl+Q`)
+
+![Exit and save prompt in ioeditor](docs/screenshots/save-prompt.png)
+
 ## Features
 
 - **Terminal UI** — runs entirely in your terminal via `ncurses`
@@ -95,6 +109,8 @@ ioeditor/
 ├── README.md
 ├── example.c               # Sample file for testing
 ├── bin/                     # Compiled output
+├── docs/
+│   └── screenshots/         # README screenshots
 ├── include/                 # Header files
 │   ├── bot_bar.h            # Status bar component
 │   ├── default_config.h     # Built-in default color scheme
