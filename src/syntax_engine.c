@@ -250,14 +250,19 @@ int _init_color_pairs(syntax_engine* sytx) {
   if (!sytx) return ERROR;
 
   short words_color = sytx->wrd_lst ? sytx->wrd_lst->color : COLOR_WHITE;
+  /* ANSI color 0 (COLOR_BLACK) is often themed as gray (e.g. macOS Clear Dark);
+     xterm-256 color 16 is fixed RGB #000000. */
+  short back_color = (sytx->back_color == COLOR_BLACK && COLORS >= 256)
+                       ? 16
+                       : sytx->back_color;
 
-  init_pair(WORDS, words_color, sytx->back_color);
-  init_pair(NUMBERS, sytx->num_color, sytx->back_color);
-  init_pair(FUNCTION, sytx->func_color, sytx->back_color);
-  init_pair(QUOTES, sytx->quotes_color, sytx->back_color);
-  init_pair(OPERATOR, sytx->op_color, sytx->back_color);
+  init_pair(WORDS, words_color, back_color);
+  init_pair(NUMBERS, sytx->num_color, back_color);
+  init_pair(FUNCTION, sytx->func_color, back_color);
+  init_pair(QUOTES, sytx->quotes_color, back_color);
+  init_pair(OPERATOR, sytx->op_color, back_color);
 
-  init_pair(DEFAULT_COLOR, COLOR_WHITE, sytx->back_color);
+  init_pair(DEFAULT_COLOR, COLOR_WHITE, back_color);
   return SUCCESS;
 }
 

@@ -164,21 +164,24 @@ def test_ioc_background_fills_screen(tmp_dir: str):
     custom_home = os.path.join(tmp_dir, "bg_home")
     cfg_dir = os.path.join(custom_home, ".ioeditor")
     os.makedirs(cfg_dir, exist_ok=True)
-    with open(os.path.join(cfg_dir, "default_color.ioc"), "w") as f:
-        f.write("YELLOW:;int\nBLUE:background\n")
 
     target = os.path.join(tmp_dir, "bg.txt")
     with open(target, "w") as f:
         f.write("hi\n")
 
-    code, raw = run_pty_session(
-        target,
-        custom_home,
-        [(b"\x11n", 0.15)],
-    )
+    # 1. BLACK:background on xterm-256color should emit fixed true-black (48;5;16)
+    with open(os.path.join(cfg_dir, "default_color.ioc"), "w") as f:
+        f.write("YELLOW:;int\nBLACK:background\n")
+    code, raw_black = run_pty_session(target, custom_home, [(b"\x11n", 0.15)])
     assert code == 0
-    # Verify ncurses applies ANSI blue background (44) via bkgd + erase/clrtoeol
-    assert ";44m" in raw or "[44m" in raw, "Expected ANSI blue background escape from .ioc config"
+    assert "48;5;16m" in raw_black, "Expected 256-color true black (48;5;16m) for BLACK:background"
+
+    # 2. BLUE:background should emit ANSI blue (44m) across the window
+    with open(os.path.join(cfg_dir, "default_color.ioc"), "w") as f:
+        f.write("YELLOW:;int\nBLUE:background\n")
+    code, raw_blue = run_pty_session(target, custom_home, [(b"\x11n", 0.15)])
+    assert code == 0
+    assert ";44m" in raw_blue or "[44m" in raw_blue, "Expected ANSI blue background escape from .ioc config"
 
 
 def main():
