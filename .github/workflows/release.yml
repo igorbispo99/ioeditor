@@ -28,13 +28,12 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           VERSION="${TAG#v}"
           PKG_DIR="dist/ioeditor_${VERSION}_amd64"
-          mkdir -p "${PKG_DIR}/usr/bin" "${PKG_DIR}/DEBIAN"
+          mkdir -p "${PKG_DIR}/DEBIAN"
 
-          gcc -I./include -O2 -Wall -Werror -Wpedantic \
-            src/file_manager.c src/main.c src/gui.c src/bot_bar.c src/syntax_engine.c \
-            -lm -lncurses -o "${PKG_DIR}/usr/bin/ioe"
+          make clean
+          make CXXFLAGS="-I./include -O2 -Wall -Werror -Wpedantic"
+          make install DESTDIR="${PKG_DIR}" PREFIX=/usr
           strip "${PKG_DIR}/usr/bin/ioe"
-          chmod 0755 "${PKG_DIR}/usr/bin/ioe"
 
           # Resolve shared library dependencies dynamically for the target runner
           mkdir -p debian

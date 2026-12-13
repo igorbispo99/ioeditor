@@ -7,6 +7,10 @@ SRC=src
 BIN=bin
 ODIR=src/obj
 
+PREFIX ?= /usr/local
+BINDIR ?= $(PREFIX)/bin
+DESTDIR ?=
+
 _DEPS= ui.h file_manager.h gui.h bot_bar.h syntax_engine.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
@@ -25,7 +29,7 @@ $(BIN)/main.out : $(OBJ)
 $(BIN)/test_ioeditor.out : tests/test_ioeditor.c $(LIB_OBJ)
 	$(CC) -o $@ $^ $(CXXFLAGS) $(LIBS)
 
-.PHONY: clean install test
+.PHONY: clean install uninstall test
 
 test: $(BIN)/main.out $(BIN)/test_ioeditor.out
 	./$(BIN)/test_ioeditor.out
@@ -36,4 +40,8 @@ clean:
 	rm -f $(BIN)/*.out
 
 install: $(BIN)/main.out
-	sudo cp $(BIN)/main.out /usr/bin/ioe
+	install -d "$(DESTDIR)$(BINDIR)"
+	install -m 0755 $(BIN)/main.out "$(DESTDIR)$(BINDIR)/ioe"
+
+uninstall:
+	rm -f "$(DESTDIR)$(BINDIR)/ioe"

@@ -88,7 +88,17 @@ Download the latest release assets from the [GitHub Releases](https://github.com
 sudo make install
 ```
 
-This installs the editor as `ioe` in `/usr/bin`.
+This installs the editor as `ioe` in `/usr/local/bin` (compatible with both macOS SIP and Linux/BSD FHS). You can also customize the prefix for a rootless install:
+
+```sh
+make install PREFIX=~/.local
+```
+
+To remove it:
+
+```sh
+sudo make uninstall
+```
 
 ## Usage
 
