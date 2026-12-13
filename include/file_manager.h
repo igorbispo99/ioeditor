@@ -9,7 +9,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define DEFAULT_CONFIG_FOLDER() strcat(getenv("HOME"), "/.ioeditor")
+int get_default_config_path(char* buf, size_t buf_size, const char* filename);
 
 //const size_t MAX_LINE_SIZE = 256;
 

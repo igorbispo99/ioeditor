@@ -4,7 +4,7 @@
 
 **ioeditor** (Igor's Own Editor) is a minimalist text editor for the terminal, powered by `ncurses`. It focuses on simplicity, speed, and a small footprint while offering configurable syntax highlighting for C-family languages.
 
-![Version](https://img.shields.io/badge/version-0.2.5-blue)
+![Version](https://img.shields.io/badge/version-0.2.6-blue)
 ![Language](https://img.shields.io/badge/language-C-grey)
 ![License](https://img.shields.io/badge/license-open--source-green)
 
@@ -118,14 +118,17 @@ ioeditor/
 │   ├── gui.h                # Main editor UI and input handling
 │   ├── syntax_engine.h      # Syntax highlighting engine
 │   └── ui.h                 # Unified header
-└── src/                     # Source files
-    ├── main.c               # Entry point
-    ├── bot_bar.c            # Status bar implementation
-    ├── file_manager.c       # File I/O implementation
-    ├── gui.c                # GUI implementation
-    ├── syntax_engine.c      # Syntax engine implementation
-    └── config/
-        └── default_color.ioc  # Default color config template
+├── src/                     # Source files
+│   ├── main.c               # Entry point
+│   ├── bot_bar.c            # Status bar implementation
+│   ├── file_manager.c       # File I/O implementation
+│   ├── gui.c                # GUI implementation
+│   ├── syntax_engine.c      # Syntax engine implementation
+│   └── config/
+│       └── default_color.ioc  # Default color config template
+└── tests/                   # Unit and PTY integration tests
+    ├── test_ioeditor.c      # C unit tests
+    └── test_pty.py          # Interactive PTY tests
 ```
 
 ## Contributing

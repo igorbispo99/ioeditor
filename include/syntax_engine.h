@@ -26,6 +26,7 @@ enum COLOR_TYPES {
 // Class word_list member of syntax_engine
 typedef struct word_list {
   char** words;
+  char* raw_words;
   size_t num_of_words;
   short color;
 }word_list;
@@ -64,6 +65,7 @@ char* return_char_pos(char*, char);
 short eval_color(char*);
 int eval_color_type(char*);
 char** extract_words(char*, size_t*);
+bool is_operator(char);
 bool is_a_special_word(char*, syntax_engine*);
 void print_char_color(char, int, int, int);
 void error_color_file(char*);
