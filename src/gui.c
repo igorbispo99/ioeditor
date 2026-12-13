@@ -595,6 +595,7 @@ int _run (file* f, syntax_engine* sytx) {
   //nonl();
   keypad(stdscr, TRUE);
   getmaxyx(stdscr, size_y, size_x);
+  (void)size_x;
   sytx->init_color(sytx);
 
   if(_display_txt(f->txt_head->first_line, sytx) == ERROR) {
@@ -751,10 +752,12 @@ text_head* _change_to_select_mode (text_slice* txt_slc) {
 
   getmaxyx(stdscr, size_y, size_x);
   getyx(stdscr, cursor_y, cursor_x);
+  (void)size_x;
+  (void)cursor_x;
 
   // Select current line on screen
   attron(A_REVERSE);
-  mvprintw(cursor_y, 0, txt_slc->current_line_ptr->content);
+  mvprintw(cursor_y, 0, "%s", txt_slc->current_line_ptr->content);
 
   if (cursor_y != size_y-2) move(cursor_y+1, 0);
 
@@ -780,7 +783,7 @@ text_head* _change_to_select_mode (text_slice* txt_slc) {
       
       // Unselect current line on screen
       attroff(A_REVERSE);
-      mvprintw(cursor_y, 0, txt_slc->current_line_ptr->content);
+      mvprintw(cursor_y, 0, "%s", txt_slc->current_line_ptr->content);
       attron(A_REVERSE);
 
       txt_slc->current_line_ptr = txt_slc->current_line_ptr->prev_line;
@@ -799,7 +802,7 @@ text_head* _change_to_select_mode (text_slice* txt_slc) {
       if (cursor_y == size_y-2) continue;
 
       // Select next line on screen
-      mvprintw(cursor_y+1, 0, txt_slc->current_line_ptr->next_line->content);
+      mvprintw(cursor_y+1, 0, "%s", txt_slc->current_line_ptr->next_line->content);
 
       txt_slc->current_line_ptr = txt_slc->current_line_ptr->next_line;
       txt_slc->current_line_num += 1;
