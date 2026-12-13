@@ -1,0 +1,138 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libncurses-dev dpkg-dev
+
+      - name: Run tests
+        run: make clean && make test
+
+      - name: Build release binary and .deb package
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          PKG_DIR="dist/ioeditor_${VERSION}_amd64"
+          mkdir -p "${PKG_DIR}/usr/bin" "${PKG_DIR}/DEBIAN"
+
+          gcc -I./include -O2 -Wall -Werror -Wpedantic \
+            src/file_manager.c src/main.c src/gui.c src/bot_bar.c src/syntax_engine.c \
+            -lm -lncurses -o "${PKG_DIR}/usr/bin/ioe"
+          strip "${PKG_DIR}/usr/bin/ioe"
+          chmod 0755 "${PKG_DIR}/usr/bin/ioe"
+
+          # Resolve shared library dependencies dynamically for the target runner
+          mkdir -p debian
+          printf '%s\n' \
+            "Source: ioeditor" \
+            "Section: editors" \
+            "Priority: optional" \
+            "Maintainer: Igor Bispo <igorbispo99@users.noreply.github.com>" \
+            "" \
+            "Package: ioeditor" \
+            "Architecture: amd64" \
+            "Description: Lightweight terminal text editor with syntax highlighting" \
+            > debian/control
+          SHLIBS=$(dpkg-shlibdeps -O "${PKG_DIR}/usr/bin/ioe" | sed 's/^shlibs:Depends=//')
+          rm -rf debian
+
+          INSTALLED_SIZE=$(du -sk "${PKG_DIR}/usr" | cut -f1)
+          printf '%s\n' \
+            "Package: ioeditor" \
+            "Version: ${VERSION}" \
+            "Section: editors" \
+            "Priority: optional" \
+            "Architecture: amd64" \
+            "Installed-Size: ${INSTALLED_SIZE}" \
+            "Depends: ${SHLIBS}" \
+            "Maintainer: Igor Bispo <igorbispo99@users.noreply.github.com>" \
+            "Homepage: https://github.com/igorbispo99/ioeditor" \
+            "Description: Lightweight terminal text editor with syntax highlighting" \
+            " ioeditor (Igor's Own Editor) is a minimalist terminal text editor" \
+            " built from scratch in C with ncurses and configurable .ioc color schemes." \
+            > "${PKG_DIR}/DEBIAN/control"
+
+          dpkg-deb --build --root-owner-group "${PKG_DIR}" "dist/ioeditor_${VERSION}_amd64.deb"
+          dpkg-deb --info "dist/ioeditor_${VERSION}_amd64.deb"
+          dpkg-deb --contents "dist/ioeditor_${VERSION}_amd64.deb"
+          sudo dpkg -i "dist/ioeditor_${VERSION}_amd64.deb"
+          command -v ioe
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-deb
+          path: dist/*.deb
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: make clean && make test
+
+      - name: Build universal macOS binary (arm64 + x86_64)
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          STAGE="dist/ioeditor-${TAG}-macos-universal"
+          mkdir -p "${STAGE}"
+
+          cc -arch arm64 -arch x86_64 -I./include -O2 -Wall -Werror -Wpedantic \
+            src/file_manager.c src/main.c src/gui.c src/bot_bar.c src/syntax_engine.c \
+            -lm -lncurses -o "${STAGE}/ioe"
+          chmod 0755 "${STAGE}/ioe"
+          file "${STAGE}/ioe"
+          lipo -info "${STAGE}/ioe"
+
+          cp README.md "${STAGE}/README.md"
+          tar -C dist -czf "dist/ioeditor-${TAG}-macos-universal.tar.gz" "ioeditor-${TAG}-macos-universal"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/*.tar.gz
+
+  release:
+    needs: [build-deb, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          ls -lh artifacts/
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" artifacts/* --clobber
+          else
+            gh release create "${TAG}" artifacts/* \
+              --title "ioeditor ${TAG}" \
+              --generate-notes
+          fi

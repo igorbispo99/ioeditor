@@ -68,6 +68,22 @@ The compiled binary will be placed in `bin/main.out`.
 
 ## Installation
 
+### From Pre-Compiled Releases
+
+Download the latest release assets from the [GitHub Releases](https://github.com/igorbispo99/ioeditor/releases) page:
+
+- **Debian / Ubuntu (`.deb`)**:
+  ```sh
+  sudo dpkg -i ioeditor_0.2.6_amd64.deb
+  ```
+- **macOS (Universal `arm64` + `x86_64`)**:
+  ```sh
+  tar -xzf ioeditor-v0.2.6-macos-universal.tar.gz
+  sudo mv ioeditor-v0.2.6-macos-universal/ioe /usr/local/bin/ioe
+  ```
+
+### From Source
+
 ```sh
 sudo make install
 ```
