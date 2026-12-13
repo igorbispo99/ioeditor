@@ -160,6 +160,27 @@ def test_backspace_line_collapse_and_save(tmp_dir: str, home_dir: str):
     assert content == "hello world\n", f"Unexpected collapsed content: {content!r}"
 
 
+def test_ioc_background_fills_screen(tmp_dir: str):
+    custom_home = os.path.join(tmp_dir, "bg_home")
+    cfg_dir = os.path.join(custom_home, ".ioeditor")
+    os.makedirs(cfg_dir, exist_ok=True)
+    with open(os.path.join(cfg_dir, "default_color.ioc"), "w") as f:
+        f.write("YELLOW:;int\nBLUE:background\n")
+
+    target = os.path.join(tmp_dir, "bg.txt")
+    with open(target, "w") as f:
+        f.write("hi\n")
+
+    code, raw = run_pty_session(
+        target,
+        custom_home,
+        [(b"\x11n", 0.15)],
+    )
+    assert code == 0
+    # Verify ncurses applies ANSI blue background (44) via bkgd + erase/clrtoeol
+    assert ";44m" in raw or "[44m" in raw, "Expected ANSI blue background escape from .ioc config"
+
+
 def main():
     tmp_dir = tempfile.mkdtemp(prefix="ioeditor_pty_")
     home_dir = os.path.join(tmp_dir, "home")
@@ -171,6 +192,7 @@ def main():
             ("test_edit_enter_and_save", lambda: test_edit_enter_and_save(tmp_dir, home_dir)),
             ("test_select_and_paste_at_last_line", lambda: test_select_and_paste_at_last_line(tmp_dir, home_dir)),
             ("test_backspace_line_collapse_and_save", lambda: test_backspace_line_collapse_and_save(tmp_dir, home_dir)),
+            ("test_ioc_background_fills_screen", lambda: test_ioc_background_fills_screen(tmp_dir)),
         ]
         print("Running ioeditor PTY integration tests:")
         for name, t in tests:

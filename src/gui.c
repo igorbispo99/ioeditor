@@ -597,6 +597,8 @@ int _run (file* f, syntax_engine* sytx) {
   getmaxyx(stdscr, size_y, size_x);
   (void)size_x;
   sytx->init_color(sytx);
+  bkgd(COLOR_PAIR(DEFAULT_COLOR));
+  clear();
 
   if(_display_txt(f->txt_head->first_line, sytx) == ERROR) {
     return ERROR;

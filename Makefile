@@ -36,7 +36,7 @@ test: $(BIN)/main.out $(BIN)/test_ioeditor.out
 	python3 tests/test_pty.py
 
 clean:
-	rm -f $(ODIR)/*.o *~ core $(IDIR)/*~ 
+	rm -f $(ODIR)/*.o core
 	rm -f $(BIN)/*.out
 
 install: $(BIN)/main.out

@@ -91,7 +91,7 @@ sudo make install
 This installs the editor as `ioe` in `/usr/local/bin` (compatible with both macOS SIP and Linux/BSD FHS). You can also customize the prefix for a rootless install:
 
 ```sh
-make install PREFIX=~/.local
+make install PREFIX="$HOME/.local"
 ```
 
 To remove it:
